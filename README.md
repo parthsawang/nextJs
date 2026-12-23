@@ -56,17 +56,37 @@ These are the technologies covered by or used alongside this learning path. Some
 
 ```text
 nextjs-learning/
+│
 ├── 01-introduction/
-│   ├── README.md        # Section notes
-│   └── code/            # Examples and exercises
 ├── 02-routing/
 ├── 03-rendering/
-├── ...
+├── 04-data-fetching-and-state/
+├── 05-error-handling/
+├── 06-styling/
+├── 07-backend/
+├── 08-mongodb/
+├── 09-authentication/
+├── 10-deployment/
+├── 11-server-actions/
+├── 12-advanced/
 ├── 13-project-setup/
-├── projects/            # Larger practice applications
+│
+├── projects/              # Complete practice applications
+│
 ├── .gitignore
-└── README.md
+└── README.md              # Repository overview
 ```
+
+Each section folder follows the same pattern:
+
+```text
+02-routing/
+├── README.md              # Notes and key concepts
+├── code/                  # Short examples
+└── exercises/             # Practice tasks and solutions
+```
+
+> **Note:** This is an indicative structure. Folders such as `exercises/` and `projects/` will be added as I progress.
 ## 🎯 Learning Objectives
 
 Through this repository, I aim to:
