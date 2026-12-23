@@ -5,10 +5,18 @@ function Services() {
         <>
 
             <nav>
-                <Link href='/'> Home</Link>
-                <h1>Services</h1>    
-                </nav>
+                <h1>Services of Our agency</h1>    
+            </nav>
+
+            <p>
+                <Link href= "/services/web-dev"> Web Services</Link>
+            </p>
+            <p>
+                <Link href= "/services/app-web"> App Services</Link>
+            </p>
+           
         </>
+
 
     )
 }
