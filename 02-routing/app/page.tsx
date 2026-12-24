@@ -1,5 +1,5 @@
 import Link from 'next/link'
-
+import Button from  '@/components/Button'
 export default function Home() {
   return (
     <>
@@ -9,6 +9,11 @@ export default function Home() {
         <Link href="/about"> about</Link>  {} 
       <Link href= '/services'>services</Link>
       </nav>
+
+    <div>
+      <Button />
+    </div>
+
     </>
   );
 }
