@@ -1,10 +1,14 @@
-export default async function StudentsPage() {
+import { cacheLife } from "next/cache";
 
-  const response = await fetch(
-    "https://api.vercel.app/blog"
-  );
+async function getStudents() {
+  "use cache";
 
-  const posts = await response.json();
+  cacheLife("hours");
+
+  const res = await fetch("https://api.example.com/students");
+
+ const posts = await res.json();
+
 
   return (
     <div>
