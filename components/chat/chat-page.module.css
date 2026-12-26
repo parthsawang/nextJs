@@ -443,6 +443,39 @@
   font-size: 10px;
 }
 
+.requestError {
+  max-width: min(100%, 680px);
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: #292929;
+}
+
+.requestError p {
+  margin: 0;
+  color: #bcbcbc;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.requestError button {
+  margin-top: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e0e0e0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.requestError button:disabled {
+  color: #777;
+  cursor: wait;
+}
+
 .composerArea {
   width: min(100%, 860px);
   flex: 0 0 auto;

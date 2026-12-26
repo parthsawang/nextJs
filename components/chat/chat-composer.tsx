@@ -51,7 +51,7 @@ export default function ChatComposer({ isResponding, onSend }: ChatComposerProps
           value={value}
         />
         <div className={styles.composerControls}>
-          <span className={styles.composerHint}>{isResponding ? "Preparing a mock response..." : "Enter to send · Shift + Enter for a new line"}</span>
+          <span className={styles.composerHint}>{isResponding ? "Generating response..." : "Enter to send · Shift + Enter for a new line"}</span>
           <button
             aria-label="Send message"
             className={styles.sendButton}

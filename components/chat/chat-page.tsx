@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getMockAssistantResponse, type ChatMessage } from "@/lib/chat/mock-assistant";
+import { generateTextAction } from "@/app/action/aiAction";
+import type { ChatMessage } from "@/lib/chat/types";
 import ChatComposer from "./chat-composer";
 import ChatConversation from "./chat-conversation";
 import ChatIcon from "./chat-icon";
@@ -11,8 +12,10 @@ import styles from "./chat-page.module.css";
 export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isResponding, setIsResponding] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const [failedPrompt, setFailedPrompt] = useState<string | null>(null);
   const nextId = useRef(0);
-  const responseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestGeneration = useRef(0);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -21,17 +24,36 @@ export default function ChatPage() {
     }
   }, [messages, isResponding]);
 
-  useEffect(() => {
-    return () => {
-      if (responseTimer.current) clearTimeout(responseTimer.current);
-    };
+  const startNewChat = useCallback(() => {
+    requestGeneration.current += 1;
+    setIsResponding(false);
+    setHasError(false);
+    setFailedPrompt(null);
+    setMessages([]);
   }, []);
 
-  const startNewChat = useCallback(() => {
-    if (responseTimer.current) clearTimeout(responseTimer.current);
-    responseTimer.current = null;
-    setIsResponding(false);
-    setMessages([]);
+  const requestAssistantResponse = useCallback(async (message: string) => {
+    const generation = requestGeneration.current;
+    setIsResponding(true);
+    setHasError(false);
+    try {
+      const response = (await generateTextAction(message)).trim();
+      if (!response) throw new Error("The AI service returned an empty response.");
+      if (generation !== requestGeneration.current) return;
+      const assistantMessage: ChatMessage = {
+        id: nextId.current++,
+        role: "assistant",
+        content: response,
+      };
+      setMessages((current) => [...current, assistantMessage]);
+      setFailedPrompt(null);
+    } catch {
+      if (generation !== requestGeneration.current) return;
+      setHasError(true);
+      setFailedPrompt(message);
+    } finally {
+      if (generation === requestGeneration.current) setIsResponding(false);
+    }
   }, []);
 
   const sendMessage = useCallback((content: string) => {
@@ -40,18 +62,15 @@ export default function ChatPage() {
 
     const userMessage: ChatMessage = { id: nextId.current++, role: "user", content: message };
     setMessages((current) => [...current, userMessage]);
-    setIsResponding(true);
-    responseTimer.current = setTimeout(() => {
-      const assistantMessage: ChatMessage = {
-        id: nextId.current++,
-        role: "assistant",
-        content: getMockAssistantResponse(message),
-      };
-      setMessages((current) => [...current, assistantMessage]);
-      setIsResponding(false);
-      responseTimer.current = null;
-    }, 650);
-  }, [isResponding]);
+    setHasError(false);
+    setFailedPrompt(null);
+    void requestAssistantResponse(message);
+  }, [isResponding, requestAssistantResponse]);
+
+  const retryLastMessage = useCallback(() => {
+    if (!failedPrompt || isResponding) return;
+    void requestAssistantResponse(failedPrompt);
+  }, [failedPrompt, isResponding, requestAssistantResponse]);
 
   return (
     <div className={styles.chatPage}>
@@ -77,7 +96,7 @@ export default function ChatPage() {
 
         <div className={styles.sidebarStatus}>
           <span className={styles.statusDot} />
-          <div><strong>Demo mode</strong><span>No accounts or live data connected</span></div>
+          <div><strong>Gemini assistant</strong><span>Market and portfolio data aren&apos;t connected</span></div>
         </div>
       </aside>
 
@@ -88,7 +107,7 @@ export default function ChatPage() {
             <span><small>MARKET DESK</small><strong>AI assistant</strong></span>
           </div>
           <div className={styles.topbarActions}>
-            <span className={styles.demoBadge}><i /> MOCK AI</span>
+            <span className={styles.demoBadge}><i /> GEMINI AI</span>
             <button className={styles.mobileNewChat} type="button" onClick={startNewChat} aria-label="Start a new chat">
               <ChatIcon name="plus" />
             </button>
@@ -99,8 +118,10 @@ export default function ChatPage() {
           <div className={`${styles.conversationContent} ${messages.length > 0 ? styles.hasMessages : ""}`}>
             <ChatConversation
               bottomRef={bottomRef}
+              hasError={hasError}
               isResponding={isResponding}
               messages={messages}
+              onRetry={retryLastMessage}
               onPromptSelect={sendMessage}
             />
           </div>
@@ -109,7 +130,7 @@ export default function ChatPage() {
         <footer className={styles.composerArea}>
           <ChatComposer isResponding={isResponding} onSend={sendMessage} />
           <p className={styles.disclaimer}>
-            Demo only. No live market or portfolio data is available. Not financial advice.
+            AI responses may be inaccurate. No live market or portfolio data is connected. Not financial advice.
           </p>
         </footer>
       </main>
