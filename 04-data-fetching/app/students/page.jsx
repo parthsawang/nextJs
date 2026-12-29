@@ -22,3 +22,5 @@ async function getStudents() {
     </div>
   );
 }
+
+export default getStudents;
