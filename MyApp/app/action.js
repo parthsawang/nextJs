@@ -1,16 +1,27 @@
-'use server';
+'use server'
 
 export async function createPost(prevState, formData) {
-  const title = formData.get('title');
-  const content = formData.get('content');
+  const title = formData.get('title')
+  const content = formData.get('content')
 
   if (!title || !content) {
     return {
-      message: 'All fields are required',
-    };
+      error: 'All fields are required',
+      success: false
+    }
   }
 
-  return {
-    message: 'Post created successfully!',
-  };
+  try {
+    // Your post creation logic goes here
+
+    return {
+      error: null,
+      success: true
+    }
+  } catch (error) {
+    return {
+      error: 'Something went wrong while creating the post',
+      success: false
+    }
+  }
 }
